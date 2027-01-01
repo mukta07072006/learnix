@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Google_Sans_Flex } from "next/font/google";
 import { motion, type Variants } from "framer-motion";
 import { Zap, Users, Star, type LucideIcon } from "lucide-react";
 import { GradientButton } from "./ui/Button";
 import GradientWaves from "./GradientWaves";
 import { AvatarCircles } from "@/components/ui/avatar-circles"
+import { ROUTES } from "@/lib/site";
 
 const googleSansFlex = Google_Sans_Flex({
   subsets: ["latin"],
@@ -35,6 +37,8 @@ const rise: Variants = {
 };
 
 export default function Hero() {
+  const router = useRouter();
+
   return (
     <section
       className={`${googleSansFlex.className} relative min-h-screen w-full overflow-hidden bg-white px-4 pb-28 pt-10 mt-20 sm:pt-24`}
@@ -101,7 +105,9 @@ export default function Hero() {
 
 
         <motion.div variants={rise} className="mt-5 flex justify-center">
-          <GradientButton>Book a Free Session</GradientButton>
+          <GradientButton onClick={() => router.push(ROUTES.studentHome)}>
+            Book a Free Session
+          </GradientButton>
         </motion.div>
         
       </motion.div>
