@@ -28,13 +28,11 @@ export function ScreenShell({
       }`}
     >
       {eyebrow ? (
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-700">
-          {eyebrow}
-        </p>
+        <span className="eyebrow-pill">{eyebrow}</span>
       ) : null}
 
       {title ? (
-        <h1 className="mt-1 font-heading text-2xl font-bold leading-tight text-navy sm:text-[32px]">
+        <h1 className="mt-3 font-heading text-3xl font-bold leading-tight tracking-tight text-navy sm:text-4xl">
           {title}
         </h1>
       ) : null}
@@ -44,7 +42,7 @@ export function ScreenShell({
       {children ? <div className="mt-6">{children}</div> : null}
 
       {planned.length > 0 ? (
-        <section className="mt-8 rounded-2xl border border-brand-100 bg-white p-4 shadow-[0_8px_24px_-16px_rgba(13,27,46,0.35)] sm:p-5">
+        <section className="mt-8 soft-card rounded-[1.75rem] p-5 sm:p-6">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
             Must contain
           </h2>

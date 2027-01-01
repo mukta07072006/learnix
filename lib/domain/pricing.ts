@@ -45,3 +45,29 @@ export function quoteSession(isFirstSessionWithTeacher: boolean): Quote {
     teacherPayout: PRICING.teacherPayout,
   };
 }
+
+/** Poisha quote used by the server/ledger. 1 taka = 100 poisha. */
+export interface QuotePoisha {
+  listPrice: number;
+  discount: number;
+  total: number;
+  commission: number;
+  teacherPayout: number;
+  /** Remainder of the list price reserved for gateway fees. */
+  gatewayReserve: number;
+}
+
+export function quoteSessionPoisha(isFirstSessionWithTeacher: boolean): QuotePoisha {
+  const q = quoteSession(isFirstSessionWithTeacher);
+  const listPrice = q.listPrice * 100;
+  const commission = q.commission * 100;
+  const teacherPayout = q.teacherPayout * 100;
+  return {
+    listPrice,
+    discount: q.discount * 100,
+    total: q.total * 100,
+    commission,
+    teacherPayout,
+    gatewayReserve: listPrice - commission - teacherPayout,
+  };
+}

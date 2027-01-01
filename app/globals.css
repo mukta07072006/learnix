@@ -54,8 +54,8 @@
     --color-brand-50: #eaf2ff;
     --color-brand-100: #cfe3ff;
     --color-brand-300: #a9cbff;
-    --color-brand-500: #2f6feb;
-    --color-brand-700: #0b3fa0;
+    --color-brand-500: #0b6bff;
+    --color-brand-700: #0047c7;
     --color-navy: #0d1b2e;
     --color-surface: #f7f9fc;
     --color-ink-muted: #6b7280;
@@ -73,7 +73,7 @@
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: #2f6feb;
+    --primary: #0b6bff;
     --primary-foreground: #ffffff;
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
@@ -84,7 +84,7 @@
     --destructive: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
-    --ring: #2f6feb;
+    --ring: #0b6bff;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -145,4 +145,45 @@
   html {
     @apply font-sans;
     }
+}
+/* Gabrun-reference blue-glass system: saturated blue panels, white glass
+   floating cards, pill eyebrows, soft deep shadows, generous radius. */
+@layer components {
+  .blue-panel {
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 45%),
+      linear-gradient(180deg, #7db8ff 0%, #2f8bff 34%, #0066ff 72%, #0052d6 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 32px 80px -32px rgba(0,82,214,.55);
+  }
+  .blue-grid {
+    background-image:
+      linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(80% 70% at 50% 30%, black 30%, transparent 100%);
+  }
+  .glass-card {
+    background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,.82));
+    border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 24px 48px -24px rgba(0,71,199,.45), inset 0 1px 0 #fff;
+    backdrop-filter: blur(12px);
+  }
+  .soft-card {
+    background: #fff;
+    border: 1px solid #e3eeff;
+    box-shadow: 0 20px 44px -28px rgba(13,27,46,.35);
+  }
+  .eyebrow-pill {
+    display: inline-flex; align-items: center; gap: .45rem;
+    border-radius: 999px; border: 1px solid #d7e7ff; background: #f2f7ff;
+    padding: .32rem .8rem; font-size: 11px; font-weight: 600; color: #0047c7;
+  }
+  .eyebrow-pill::before {
+    content: ""; width: 6px; height: 6px; border-radius: 999px; background: #0b6bff;
+    box-shadow: 0 0 0 3px rgba(11,107,255,.18);
+  }
+  .eyebrow-pill-light {
+    border-color: rgba(255,255,255,.45); background: rgba(255,255,255,.18); color: #fff;
+  }
+  .eyebrow-pill-light::before { background:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.25); }
 }

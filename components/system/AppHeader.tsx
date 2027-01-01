@@ -23,7 +23,7 @@ export function AppHeader() {
   const { ready, balance } = useApp();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-brand-100 bg-surface/90 backdrop-blur-md lg:hidden">
+    <header className="sticky top-0 z-40 bg-surface/80 backdrop-blur-md lg:hidden">
       <div className="mx-auto w-full max-w-5xl px-4 pt-3">
         <div className="flex items-center justify-between">
           <Link href={ROUTES.studentHome} className="font-heading text-base font-bold text-navy">
@@ -32,7 +32,7 @@ export function AppHeader() {
 
           <Link
             href={ROUTES.wallet}
-            className="inline-flex items-center gap-1.5 rounded-full border border-brand-300 bg-white px-3 py-1 text-xs font-semibold text-brand-700"
+            className="inline-flex items-center gap-1.5 soft-card rounded-full px-3 py-1.5 text-xs font-semibold text-brand-700"
           >
             <Wallet className="h-3.5 w-3.5" />
             {ready ? taka(balance) : "..."}
@@ -52,7 +52,7 @@ export function AppHeader() {
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-[13px] font-medium transition-colors ${
                       active
-                        ? "bg-white text-brand-700 shadow-[0_2px_8px_-4px_rgba(13,27,46,0.4)]"
+                        ? "bg-gradient-to-r from-brand-500 to-brand-700 text-white shadow-[0_10px_20px_-10px_rgba(0,102,255,.9)]"
                         : "text-ink-muted hover:text-navy"
                     }`}
                   >

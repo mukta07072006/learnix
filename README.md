@@ -1,32 +1,55 @@
-# Learnix 🎓
+# Learnix
 
-**Learnix** is an on-demand tutor booking platform designed for students in Bangladesh to connect with qualified tutors for instant 1-on-1 online learning sessions.
+On-demand tutoring for Bangladesh: a student stuck on one topic books a
+verified teacher for a short paid live session, help within minutes.
+Product blueprint: [`Blueprint.md`](Blueprint.md).
+Engineering architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+## Stack
 
+- Next.js 16 (App Router) + React 19 + Tailwind CSS 4
+- **PostgreSQL** (Neon/Supabase, Singapore) — ACID transactions, unique
+  constraints and row locks protect slots and money
+- Double-entry ledger in integer poisha, append-only
+- Phone + OTP auth, server sessions
+- bKash Tokenized Checkout + Instant Payout (sandbox first)
+- Redis cache/rate-limit and a queue worker when traffic needs them
+  (scaling path in `docs/ARCHITECTURE.md` §7)
 
-## ✨ Key Features
+## Run
 
-- **Instant 1-on-1 Session Booking:** Seamless scheduling flow allowing students to find available tutors and book sessions in real time.
-- **Subject & Skill Filtering:** Browse tutors by academic subject, university admission prep, or technical skill sets.
-- **Responsive & Fluid UI:** Built with Tailwind CSS and Framer Motion for smooth page transitions, micro-interactions, and mobile-first usability.
-- **Tutor & Student Dashboards:** Dedicated views to manage upcoming sessions, booking history, and profile availability.
-- **Localized Experience:** Tailored for the Bangladeshi education ecosystem, curriculum levels, and local scheduling workflows.
+```bash
+npm install
+npm run dev        # UI + clickable demo flow, no env needed
+npm test           # ledger/pricing unit tests + real Postgres integration test
+npm run lint
+npm run build
+```
 
----
+Money APIs return `503 SERVICE_NOT_CONFIGURED` until configured — they never
+fake a booking or payment. To connect a database:
 
-## 🛠️ Tech Stack
+```bash
+cp .env.example .env.local   # set DATABASE_URL, AUTH_SECRET, bKash/SMS keys
+psql "$DATABASE_URL" -f db/migrations/0001_init.sql
+```
 
-- **Framework:** [Next.js](https://nextjs.org/) (App Router)
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-- **Animations:** [Framer Motion](https://www.framer.com/motion/)
-- **Icons:** [Lucide React](https://lucide.dev/)
-- **Database & Auth:** [Add your backend/auth stack here, e.g., MongoDB / Supabase / BetterAuth]
+## API
 
+| Route | Purpose |
+|---|---|
+| `GET /api/health` | DB/payment configuration status |
+| `GET /api/teachers?subject=` | Teacher search (edge-cached 30s) |
+| `POST /api/auth/otp/request` · `/verify` | Phone OTP login |
+| `POST /api/bookings` | Book + wallet hold, one transaction, idempotent |
+| `GET /api/wallet` | Balance with transaction history |
+| `POST /api/wallet/recharge` | Start bKash recharge |
+| `POST /api/webhooks/bkash` | Verified, idempotent recharge credit |
 
+## Before real money
 
-👨‍💻 Author
-Moshud Muktadir
+Trade license + bKash merchant onboarding, Bangladesh Bank collect-and-disburse
+check, SMS + video provider accounts, staging end-to-end test.
+See `docs/ARCHITECTURE.md` §11.
 
-Portfolio: moshudmuktadir.pro.bd
-
-GitHub: @mukta07072006
+Author: Moshud Muktadir · Portfolio: moshudmuktadir.pro.bd · GitHub: @mukta07072006

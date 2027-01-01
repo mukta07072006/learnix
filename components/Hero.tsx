@@ -1,137 +1,114 @@
-"use client";
-
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { Google_Sans_Flex } from "next/font/google";
-import { motion, type Variants } from "framer-motion";
-import { Zap, Users, Star, type LucideIcon } from "lucide-react";
-import { GradientButton } from "./ui/Button";
-import GradientWaves from "./GradientWaves";
-import { AvatarCircles } from "@/components/ui/avatar-circles"
+import Link from "next/link";
+import {
+  BadgeCheck,
+  CalendarClock,
+  ShieldCheck,
+  Star,
+  Video,
+  Wallet,
+  Zap,
+} from "lucide-react";
 import { ROUTES } from "@/lib/site";
 
-const googleSansFlex = Google_Sans_Flex({
-  subsets: ["latin"],
-  weight: "variable",
-});
-
-interface FloatingChipProps {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  className: string;
-  delay: number;
-}
-
-
-const container: Variants = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.12, delayChildren: 0.05 },
-  },
-};
-
-const rise: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
-};
-
+/**
+ * Blue-glass hero in the reference style, product-led: the floating cards are
+ * Learnix's own flow (teacher available -> wallet price -> live session),
+ * not copied payment imagery. No heavy canvas: students are on patchy data.
+ */
 export default function Hero() {
-  const router = useRouter();
-
   return (
-    <section
-      className={`${googleSansFlex.className} relative min-h-screen w-full overflow-hidden bg-white px-4 pb-28 pt-10 mt-20 sm:pt-24`}
-    >
-      {/* ================= FIXED BACKGROUND CANVAS LAYER ================= */}
-      <div className="pointer-events-none absolute top-0 left-0 right-0 h-[780px] lg:h-[980px] z-0 overflow-hidden">
-        <div className="relative w-full h-full">
-          <GradientWaves
-    horizonColor="#3497ff"
-    waveColor="#0079ff"
-    crestColor="#00b4fb"
-    speed={0.15}
-    amplitude={5}
-    waveScale={0.85}
-    waveRatio={0.9}
-    swell={35}
-    turbulence={7}
-    tilt={1.05}
-    zoom={1.25}
-    height={9.5}
-    fogDepth={11}
-    detail="medium"
-    brightness={0.85}
-    opacity={1}
-    grain
-    grainIntensity={0.03}
-    mouseInteraction
-    parallaxStrength={0.03}
-  />
+    <section className="px-3 pt-24 sm:px-5 sm:pt-28">
+      <div className="blue-panel relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-5 pb-10 pt-12 text-center sm:rounded-[2.5rem] sm:px-10 sm:pt-16">
+        <div aria-hidden className="blue-grid pointer-events-none absolute inset-0" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-[3rem] bg-white/10 blur-sm"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-20 bottom-10 h-56 w-56 rounded-[3rem] bg-white/10 blur-sm"
+        />
+
+        <div className="relative">
+          <span className="eyebrow-pill eyebrow-pill-light">Verified teachers · HSC first</span>
+          <h1 className="mx-auto mt-5 max-w-3xl font-heading text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-6xl">
+            Stuck on a topic? Get a{" "}
+            <span className="mx-1 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/20 align-middle ring-1 ring-white/50 sm:h-12 sm:w-12">
+              <Zap className="h-5 w-5 fill-white text-white" strokeWidth={0} />
+            </span>{" "}
+            verified teacher in minutes
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+            One topic, one short live session, one clear price. No monthly tuition
+            contract, no waiting for next week.
+          </p>
+
+          <div className="mx-auto mt-7 flex max-w-lg items-center gap-2 rounded-full bg-white/25 p-1.5 ring-1 ring-white/40 backdrop-blur">
+            <span className="min-w-0 flex-1 truncate pl-4 text-left text-sm text-white/85">
+              Physics · Vectors, Chemistry · Mole concept…
+            </span>
+            <Link
+              href={ROUTES.studentHome}
+              className="shrink-0 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-black"
+            >
+              Find a teacher
+            </Link>
+          </div>
+          <p className="mt-3 text-xs text-white/75">
+            First session half price · Full money-back if it does not help
+          </p>
+
+          <div className="mx-auto mt-10 grid max-w-4xl items-end gap-3 text-left sm:grid-cols-3">
+            <article className="glass-card rounded-3xl p-4 sm:translate-y-4">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy">
+                  <span className="h-2 w-2 rounded-full bg-success" /> Available now
+                </span>
+                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
+                  HSC Physics
+                </span>
+              </div>
+              <p className="mt-3 flex items-center gap-1.5 font-heading text-base font-bold text-navy">
+                Nabil Hasan <BadgeCheck className="h-4 w-4 text-brand-500" />
+              </p>
+              <p className="text-xs text-ink-muted">BUET EEE, 3rd year · Vectors, Waves</p>
+              <p className="mt-2 flex items-center gap-1 text-xs font-medium text-navy">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> 4.9
+                <span className="text-ink-muted">(57 sessions)</span>
+              </p>
+            </article>
+
+            <article className="glass-card rounded-3xl p-5">
+              <p className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
+                <Wallet className="h-4 w-4 text-brand-500" /> Session price
+              </p>
+              <p className="mt-2 font-heading text-3xl font-bold text-navy">
+                ৳87 <span className="text-sm font-medium text-ink-muted line-through">৳175</span>
+              </p>
+              <p className="mt-1 text-xs text-ink-muted">
+                First session · 30 minutes · price shown before you pay
+              </p>
+              <div className="mt-3 flex items-center justify-between rounded-2xl bg-brand-50 px-3 py-2 text-xs font-medium text-brand-700">
+                <span>Money-back guarantee</span>
+                <ShieldCheck className="h-4 w-4" />
+              </div>
+            </article>
+
+            <article className="glass-card rounded-3xl p-4 sm:translate-y-4">
+              <p className="flex items-center gap-2 text-xs font-semibold text-navy">
+                <Video className="h-4 w-4 text-brand-500" /> Live session
+              </p>
+              <p className="mt-3 font-heading text-base font-bold text-navy">Vectors, solved live</p>
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-muted">
+                <CalendarClock className="h-3.5 w-3.5" /> Starts in 12 minutes
+              </p>
+              <p className="mt-3 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-700 px-3 py-2 text-center text-xs font-semibold text-white">
+                Join room
+              </p>
+            </article>
+          </div>
         </div>
-        
-        {/* Smooth Bottom Vignette Fade to White */}
-        <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-b from-transparent via-white/80 to-white z-10" />
       </div>
-      {/* ================================================================= */}
-
-      {/* Hero Header Content */}
-      <motion.div
-        variants={container}
-        initial="hidden"
-        animate="show"
-        className="relative z-10 mx-auto max-w-3xl text-center"
-      >
-        <motion.h1
-          variants={rise}
-          className="mx-auto max-w-xl lg:max-w-4xl text-4xl lg:text-6xl font-semibold leading-[1.15] tracking-tight text-[#0F1728] sm:text-5xl md:text-[3.35rem]"
-        >
-          Stuck on a problem?{" "}
-          <span className="relative -top-1 mx-1 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-b from-[#3FA0F7] to-[#0A63E0] align-middle shadow-[0_8px_18px_-4px_rgba(10,99,224,0.55)] sm:h-11 sm:w-11 sm:rounded-2xl">
-            <Zap className="h-5 w-5 fill-white text-white sm:h-6 sm:w-6" strokeWidth={0} />
-          </span>{" "}
-          Get instant 1-on-1 expert help
-        </motion.h1>
-
-        <motion.p
-          variants={rise}
-          className="mx-auto mt-5 max-w-sm lg:max-w-md text-[15px] leading-relaxed text-[#64748B] sm:text-base"
-        >
-          We connect students with expert tutors in minutes. Book a live
-          session the moment you get stuck and walk away with it solved.
-        </motion.p>
-
-        
-
-
-        <motion.div variants={rise} className="mt-5 flex justify-center">
-          <GradientButton onClick={() => router.push(ROUTES.studentHome)}>
-            Book a Free Session
-          </GradientButton>
-        </motion.div>
-        
-      </motion.div>
-
-       <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut", delay: 0.3 }}
-          className="relative aspect-[10/9] lg:aspect-[12/4] w-full bottom-10 overflow-hidden"
-        >
-          <Image
-            src="/hero.png"
-            alt="Tutor teaching students live over video call"
-            fill
-            sizes="(min-width: 768px) 768px, 100vw"
-            className="object-contain"
-            priority
-          />
-        </motion.div>
-
-        
-      {/* Live session showcase */}
-    
     </section>
   );
 }

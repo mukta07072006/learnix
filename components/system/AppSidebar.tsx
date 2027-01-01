@@ -19,7 +19,7 @@ export function AppSidebar() {
   const { ready, balance } = useApp();
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-brand-100 bg-white px-4 py-6 lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-brand-100 bg-white/80 backdrop-blur px-4 py-6 lg:flex">
       <Link href={ROUTES.studentHome} className="font-heading text-lg font-bold text-navy">
         {SITE.name}
       </Link>
@@ -38,7 +38,7 @@ export function AppSidebar() {
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-brand-50 text-brand-700"
+                      ? "bg-gradient-to-r from-brand-500 to-brand-700 text-white shadow-[0_12px_24px_-12px_rgba(0,102,255,.8)]"
                       : "text-ink-muted hover:bg-surface hover:text-navy"
                   }`}
                 >
@@ -58,7 +58,7 @@ export function AppSidebar() {
         <Plus className="h-4 w-4" /> New session
       </Link>
 
-      <div className="mt-6 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 p-4 text-white">
+      <div className="mt-6 blue-panel rounded-[1.5rem] p-4 text-white">
         <p className="text-[11px] text-white/80">Wallet balance</p>
         <p className="mt-1 font-heading text-2xl font-bold">{ready ? taka(balance) : "..."}</p>
         <Link
