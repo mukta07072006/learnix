@@ -1,98 +1,88 @@
 import Link from "next/link";
-import {
-  BadgeCheck,
-  CameraOff,
-  Flag,
-  GraduationCap,
-  HeartHandshake,
-  MousePointerClick,
-  ReceiptText,
-  ShieldCheck,
-  Timer,
-  Users,
-  Video,
-  Wallet,
-} from "lucide-react";
 import Hero from "@/components/Hero";
-import { TeacherCard } from "@/components/design/TeacherCard";
-import { Eyebrow, GhostLink, PrimaryLink, SectionHeading } from "@/components/design/ui";
+import { Avatar, Rating, VerifiedName } from "@/components/design/ui";
+import { subjectById } from "@/lib/domain/catalog";
 import { TUTORS } from "@/lib/domain/teachers";
 import { ROUTES } from "@/lib/site";
 
 /**
- * Landing (Blueprint 11.5) in the reference structure: hero, subject pill
- * row, teacher proof, centred headings with a blue accent word, three-card
- * rows with the centre elevated, invoice-style guarantee card, floating
- * safety chips, split "within minutes" section, final CTA.
- * No invented numbers, logos or testimonials anywhere.
+ * Landing, deslopped. Structure follows the product argument instead of
+ * the template: subjects as a plain index, teachers as a list with real
+ * ratings and prices, steps as numbered rows, pricing as a split with
+ * the invoice, safety as a rule table, one closing panel. No eyebrow
+ * pills, centred section rhythm, centre-elevated cards, icon triads,
+ * fake proof or em dashes.
  */
 
-const SUBJECT_CHIPS = [
-  "HSC Physics",
-  "HSC Chemistry",
-  "HSC Math",
-  "Vectors",
-  "Organic Chemistry",
-  "Integration",
-  "Current Electricity",
-  "Mole Concept",
+const SUBJECT_INDEX = [
+  {
+    subject: "HSC Physics",
+    topics: "Vectors, Current Electricity, Thermodynamics, Optics",
+  },
+  {
+    subject: "HSC Chemistry",
+    topics: "Mole Concept, Organic Chemistry, Chemical Equilibrium",
+  },
+  {
+    subject: "HSC Math",
+    topics: "Integration, Differentiation, Trigonometry, Matrices",
+  },
 ];
 
 const STEPS = [
   {
-    icon: MousePointerClick,
     title: "Say what is stuck",
-    body: "Tap a subject, tap the exact topic. Add a photo of the problem if you have one. Typing is optional.",
-    meta: "Under a minute",
-    featured: false,
+    body: "Tap a subject, then the exact topic. Add a photo of the problem if you have one. Typing is optional, because a stuck student should not have to write an essay first.",
   },
   {
-    icon: Users,
     title: "Book a verified teacher",
-    body: "See credentials, rating and the full price before you pay. First session with a teacher is half price.",
-    meta: "৳87 first session",
-    featured: true,
+    body: "Credentials, rating and the full price are on the card before you pay. Your first session with a teacher costs ৳87 instead of ৳175, and the discount comes out of our share, not the teacher's.",
   },
   {
-    icon: Video,
-    title: "Solve it live",
-    body: "A 30-minute live session on that one topic. Rate the teacher with quick tags when you finish.",
-    meta: "Help in minutes",
-    featured: false,
+    title: "Solve it live, then rate it",
+    body: "Thirty minutes on that one topic, with a whiteboard and your problem photo. Afterwards you rate with quick tags, so the next student sees what teaching here is actually like.",
   },
 ];
 
 const AUDIENCES = [
   {
-    icon: GraduationCap,
-    title: "Students",
-    body: "Exam close and one concept will not click? Get a real teacher for that topic, not a month of tuition.",
-    meta: "Pay per session",
-    featured: false,
+    title: "For students",
+    body: "The exam is close and one concept will not click. You get a real teacher for that topic tonight, not a month of tuition you did not ask for.",
+    link: { label: "Find a teacher", href: ROUTES.studentHome },
   },
   {
-    icon: Users,
-    title: "Teachers",
-    body: "Teach the topics you know best, on your schedule. Commission and payout timing are published, never changed silently.",
-    meta: "৳133 per session",
-    featured: true,
+    title: "For teachers",
+    body: "Teach the topics you know best, on your own schedule. You keep ৳133 of every ৳175 session. Commission and payout timing are published and never change silently.",
+    link: { label: "Apply to teach", href: ROUTES.tutorApply },
   },
   {
-    icon: HeartHandshake,
-    title: "Parents",
-    body: "Verified identity, visible credentials, recorded sessions and a student camera that stays off by default.",
-    meta: "Safety you can see",
-    featured: false,
+    title: "For parents",
+    body: "Teachers are identity-checked before they take a session. Sessions can be recorded with consent, and the student's camera stays off by design, not by promise.",
+    link: { label: "Read the safety rules", href: "/#safety" },
   },
 ];
 
-const SAFETY = [
-  { icon: BadgeCheck, label: "NID-verified teachers, badge on every card" },
-  { icon: CameraOff, label: "Student camera off by design" },
-  { icon: ShieldCheck, label: "Recording only with consent at booking" },
-  { icon: Flag, label: "Report button always visible in the room" },
-  { icon: ReceiptText, label: "Every taka tracked in the wallet ledger" },
-  { icon: Wallet, label: "Full refund if the teacher does not join" },
+const SAFETY_RULES = [
+  {
+    rule: "Teacher identity is verified",
+    how: "NID check and a subject screening before the first session. The verified badge sits next to the name everywhere a teacher appears.",
+  },
+  {
+    rule: "Student camera stays off",
+    how: "Enforced by the room itself. Students join with audio and a photo of the problem, never video.",
+  },
+  {
+    rule: "Recording needs consent",
+    how: "You agree at booking, the recording indicator stays visible, and recordings exist for dispute review.",
+  },
+  {
+    rule: "Reporting is always one tap away",
+    how: "The report button never leaves the session room. A reported first session is refunded while we review.",
+  },
+  {
+    rule: "Money is tracked to the taka",
+    how: "Wallet balance and transaction history always appear together. Refunds land back in the wallet with the reason attached.",
+  },
 ];
 
 export default function Home() {
@@ -102,311 +92,243 @@ export default function Home() {
     <div className="bg-white">
       <Hero />
 
-      {/* Subject pill row (reference: trusted-by row, without fake logos) */}
-      <section className="mx-auto max-w-6xl px-5 py-14 text-center sm:py-16">
-        <h2 className="font-heading text-2xl font-bold tracking-tight text-navy sm:text-3xl">
-          Built for the <span className="text-brand-500">HSC stuck moment</span>
-        </h2>
-        <ul className="mt-6 flex flex-wrap justify-center gap-2">
-          {SUBJECT_CHIPS.map((chip) => (
-            <li key={chip}>
-              <Link href={ROUTES.studentHome} className="chip">
-                {chip}
+      {/* Subjects as an index, not a pill row */}
+      <section className="mx-auto max-w-6xl px-5 pt-14">
+        <div className="grid gap-6 border-y border-brand-100 py-8 md:grid-cols-[0.8fr_2.2fr]">
+          <h2 className="font-heading text-xl font-bold tracking-tight text-navy">
+            Built for the HSC stuck moment
+          </h2>
+          <dl className="divide-y divide-brand-100">
+            {SUBJECT_INDEX.map((row) => (
+              <div
+                key={row.subject}
+                className="grid gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[160px_1fr]"
+              >
+                <dt className="text-sm font-semibold text-navy">{row.subject}</dt>
+                <dd className="text-sm text-ink-muted">{row.topics}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* Teachers as a list with real data */}
+      <section className="mx-auto max-w-6xl px-5 pt-16">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-3xl font-bold tracking-tight text-navy">
+              Teachers you can book tonight
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-muted">
+              Identity-checked, subject-screened, and rated by students after
+              every session. Price is on the row, before any commitment.
+            </p>
+          </div>
+          <Link
+            href={ROUTES.studentHome}
+            className="text-sm font-semibold text-brand-700 underline-offset-4 hover:underline"
+          >
+            See all teachers
+          </Link>
+        </div>
+
+        <ul className="mt-8 divide-y divide-brand-100 border-y border-brand-100">
+          {featuredTutors.map((tutor) => (
+            <li key={tutor.id}>
+              <Link
+                href={ROUTES.teacherProfile(tutor.id)}
+                className="grid items-center gap-3 py-5 transition-colors hover:bg-surface sm:grid-cols-[1fr_auto_auto] sm:gap-8 sm:px-3"
+              >
+                <span className="flex items-center gap-3">
+                  <Avatar name={tutor.name} />
+                  <span>
+                    <VerifiedName
+                      name={tutor.name}
+                      className="font-heading text-base font-bold text-navy"
+                    />
+                    <span className="block text-sm text-ink-muted">
+                      {tutor.expertise}.{" "}
+                      {tutor.subjects
+                        .map((id) => subjectById(id)?.name ?? id)
+                        .join(", ")}
+                      .
+                    </span>
+                  </span>
+                </span>
+                <span className="flex items-center gap-4 pl-[3.75rem] sm:pl-0">
+                  <Rating value={tutor.ratingAverage} count={tutor.ratingCount} />
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                      tutor.availableNow ? "text-success" : "text-ink-muted"
+                    }`}
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        tutor.availableNow ? "bg-success" : "bg-slate-300"
+                      }`}
+                    />
+                    {tutor.availableNow ? "Available now" : "Book a slot"}
+                  </span>
+                </span>
+                <span className="pl-[3.75rem] text-left sm:pl-0 sm:text-right">
+                  <span className="font-heading text-lg font-bold text-navy">
+                    ৳87
+                  </span>{" "}
+                  <span className="text-sm text-ink-muted line-through">৳175</span>
+                  <span className="block text-xs text-ink-muted">
+                    first session, 30 minutes
+                  </span>
+                </span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* Social proof: real teacher cards, ratings from the catalog */}
-      <section className="mx-auto max-w-6xl px-5 pb-20 sm:pb-24">
-        <SectionHeading
-          eyebrow="Verified teachers"
-          title="Meet teachers students"
-          accent="actually rate"
-          sub="Every teacher is identity-checked and reviewed before taking sessions. Price and rating are visible before you commit."
-        />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredTutors.map((tutor) => (
-            <TeacherCard key={tutor.id} tutor={tutor} />
-          ))}
-        </div>
-        <div className="mt-8 text-center">
-          <GhostLink href={ROUTES.studentHome}>See all teachers</GhostLink>
-        </div>
-      </section>
-
-      {/* How it works: three cards, centre elevated blue */}
-      <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-28 px-5 pb-20 sm:pb-24">
-        <SectionHeading
-          eyebrow="Easy to use"
-          title="The most powerful and"
-          accent="easy to use"
-          after="way to get unstuck"
-          sub="Three steps. No subscription, no monthly plan, no waiting for a batch to start."
-        />
-        <div className="mt-10 grid items-stretch gap-4 md:grid-cols-3">
+      {/* How it works as numbered rows */}
+      <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-24 px-5 pt-20">
+        <h2 className="max-w-lg font-heading text-3xl font-bold tracking-tight text-navy">
+          From stuck to solving, in three taps
+        </h2>
+        <ol className="mt-8 divide-y divide-brand-100 border-y border-brand-100">
           {STEPS.map((step, index) => (
-            <article
-              key={step.title}
-              className={
-                step.featured
-                  ? "blue-panel relative overflow-hidden rounded-[1.75rem] p-6 text-white md:-translate-y-3"
-                  : "soft-card rounded-[1.75rem] p-6"
-              }
-            >
-              {step.featured ? (
-                <div aria-hidden className="blue-grid pointer-events-none absolute inset-0" />
-              ) : null}
-              <div className="relative">
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`flex h-11 w-11 items-center justify-center rounded-full ${
-                      step.featured ? "bg-white/20 text-white" : "bg-brand-50 text-brand-700"
-                    }`}
-                  >
-                    <step.icon className="h-5 w-5" />
-                  </span>
-                  <span
-                    className={`font-heading text-sm font-bold ${
-                      step.featured ? "text-white/70" : "text-brand-300"
-                    }`}
-                  >
-                    0{index + 1}
-                  </span>
-                </div>
-                <h3 className="mt-4 font-heading text-xl font-bold">{step.title}</h3>
-                <p
-                  className={`mt-2 text-sm leading-relaxed ${
-                    step.featured ? "text-white/85" : "text-ink-muted"
-                  }`}
-                >
-                  {step.body}
-                </p>
-                <p
-                  className={`mt-5 text-xs font-semibold ${
-                    step.featured ? "text-white" : "text-brand-700"
-                  }`}
-                >
-                  {step.meta}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* Guarantee / pricing: centred invoice-style card */}
-      <section className="mx-auto max-w-6xl px-5 pb-20 sm:pb-24">
-        <SectionHeading
-          eyebrow="First-session guarantee"
-          title="Rewards that are endlessly"
-          accent="rewarding"
-          after="for every session"
-          sub="Half price on your first session with a teacher. If it does not help, the full amount goes back to your wallet."
-        />
-        <div className="soft-card mx-auto mt-10 max-w-xl rounded-[1.75rem] p-6 text-left sm:p-7">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-white">
-                <Wallet className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="font-heading text-base font-bold text-navy">
-                  HSC Physics · Vectors
-                </p>
-                <p className="text-xs text-ink-muted">30 minutes · verified teacher</p>
-              </div>
-            </div>
-            <p className="font-heading text-2xl font-bold text-navy">৳87</p>
-          </div>
-          <dl className="mt-5 space-y-2 text-sm">
-            <div className="flex justify-between rounded-2xl bg-surface px-4 py-2.5">
-              <dt className="text-ink-muted">Session price</dt>
-              <dd className="font-medium text-navy">৳175</dd>
-            </div>
-            <div className="flex justify-between rounded-2xl bg-surface px-4 py-2.5">
-              <dt className="text-ink-muted">First-session discount</dt>
-              <dd className="font-semibold text-success">−৳88</dd>
-            </div>
-            <div className="flex justify-between rounded-2xl bg-surface px-4 py-2.5">
-              <dt className="text-ink-muted">You pay from wallet</dt>
-              <dd className="font-semibold text-navy">৳87</dd>
-            </div>
-            <div className="flex justify-between rounded-2xl bg-brand-50 px-4 py-2.5">
-              <dt className="text-brand-700">Teacher still receives</dt>
-              <dd className="font-semibold text-brand-700">৳133</dd>
-            </div>
-          </dl>
-          <Link href={ROUTES.studentHome} className="btn-primary mt-5 w-full px-5 py-3.5 text-sm">
-            Book from wallet
-          </Link>
-          <p className="mt-3 text-center text-xs text-ink-muted">
-            Full money-back if the session does not help. The discount is on us,
-            never taken from the teacher.
-          </p>
-        </div>
-      </section>
-
-      {/* Audience cards */}
-      <section className="mx-auto max-w-6xl px-5 pb-20 sm:pb-24">
-        <SectionHeading
-          eyebrow="For everyone"
-          title="Fair for students,"
-          accent="fair for teachers"
-          sub="Transparent pricing and terms, published up front and never changed silently."
-        />
-        <div className="mt-10 grid items-stretch gap-4 md:grid-cols-3">
-          {AUDIENCES.map((item) => (
-            <article
-              key={item.title}
-              className={
-                item.featured
-                  ? "blue-panel relative overflow-hidden rounded-[1.75rem] p-6 text-white md:-translate-y-3"
-                  : "soft-card rounded-[1.75rem] p-6"
-              }
-            >
-              {item.featured ? (
-                <div aria-hidden className="blue-grid pointer-events-none absolute inset-0" />
-              ) : null}
-              <div className="relative">
-                <span
-                  className={`flex h-11 w-11 items-center justify-center rounded-full ${
-                    item.featured ? "bg-white/20 text-white" : "bg-brand-50 text-brand-700"
-                  }`}
-                >
-                  <item.icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-4 font-heading text-xl font-bold">{item.title}</h3>
-                <p
-                  className={`mt-2 text-sm leading-relaxed ${
-                    item.featured ? "text-white/85" : "text-ink-muted"
-                  }`}
-                >
-                  {item.body}
-                </p>
-                <p
-                  className={`mt-5 text-xs font-semibold ${
-                    item.featured ? "text-white" : "text-brand-700"
-                  }`}
-                >
-                  {item.meta}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* Verification + safety: floating pill chips */}
-      <section className="mx-auto max-w-6xl px-5 pb-20 sm:pb-24">
-        <SectionHeading
-          eyebrow="Safe by design"
-          title="Keep your learning secure"
-          accent="always"
-          sub="A stranger teaching a minor needs visible safeguards, not promises. Verification, recording rules and refunds are built into every session."
-        />
-        <ul className="mx-auto mt-10 grid max-w-3xl gap-3 sm:grid-cols-2">
-          {SAFETY.map((item) => (
             <li
-              key={item.label}
-              className="soft-card flex items-center gap-3 rounded-full py-3 pl-3 pr-5 text-sm font-medium text-navy"
+              key={step.title}
+              className="grid gap-2 py-6 sm:grid-cols-[64px_240px_1fr] sm:gap-6"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-                <item.icon className="h-4 w-4" />
+              <span className="font-heading text-2xl font-bold text-brand-500">
+                {index + 1}
               </span>
-              {item.label}
+              <h3 className="font-heading text-lg font-bold text-navy">
+                {step.title}
+              </h3>
+              <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">
+                {step.body}
+              </p>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
-      {/* Split: within minutes */}
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-20 sm:pb-24 md:grid-cols-2">
-        <div>
-          <Eyebrow>Instant help</Eyebrow>
-          <h2 className="mt-4 font-heading text-3xl font-bold leading-[1.15] tracking-tight text-navy sm:text-4xl">
-            Get help within <span className="text-brand-500">minutes</span>
-          </h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-muted">
-            Pick the topic, see who is available now, pay from your wallet and
-            join the room. The whole flow is built for one hand on a phone with
-            patchy data.
-          </p>
-          <p className="font-bangla mt-3 text-sm font-medium text-navy" lang="bn">
-            পরীক্ষার আগের রাতে আটকে গেলেও, সাহায্য পাশেই আছে।
-          </p>
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {["Tap, don't type", "Price before you pay", "Bangla-first", "Works on 3G"].map(
-              (chip) => (
-                <li key={chip} className="chip">
-                  {chip}
-                </li>
-              )
-            )}
-          </ul>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <PrimaryLink href={ROUTES.studentHome}>Find a teacher now</PrimaryLink>
-            <GhostLink href={ROUTES.tutorApply}>Teach on Learnix</GhostLink>
+      {/* Pricing split with the invoice */}
+      <section className="mx-auto max-w-6xl px-5 pt-20">
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <div>
+            <h2 className="font-heading text-3xl font-bold leading-tight tracking-tight text-navy">
+              The first session is half price. The guarantee is not.
+            </h2>
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-ink-muted">
+              If the session does not help, you get the full amount back. No
+              forms, no argument, no credit locked inside the app. The
+              discount comes out of our commission, so the teacher still
+              earns the full ৳133 and has no reason to treat a first session
+              as a lesser one.
+            </p>
+            <Link
+              href={ROUTES.studentHome}
+              className="mt-6 inline-block rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            >
+              Book a first session for ৳87
+            </Link>
+          </div>
+
+          <div className="rounded-2xl border border-brand-100 bg-surface p-6">
+            <p className="text-sm font-semibold text-navy">
+              What a first session costs
+            </p>
+            <dl className="mt-4 space-y-3 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-ink-muted">Session price, 30 minutes</dt>
+                <dd className="font-medium text-navy">৳175</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-ink-muted">First-session discount, on us</dt>
+                <dd className="font-medium text-success">-৳88</dd>
+              </div>
+              <div className="flex justify-between border-t border-brand-100 pt-3">
+                <dt className="font-semibold text-navy">You pay from wallet</dt>
+                <dd className="font-heading text-xl font-bold text-navy">৳87</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-ink-muted">Teacher receives</dt>
+                <dd className="font-medium text-navy">৳133</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-ink-muted">Platform commission, 20%</dt>
+                <dd className="font-medium text-navy">৳35</dd>
+              </div>
+            </dl>
+            <p className="mt-4 border-t border-brand-100 pt-4 text-sm text-ink-muted">
+              Not satisfied? The full ৳87 returns to your wallet.
+            </p>
           </div>
         </div>
+      </section>
 
-        <div className="soft-card rounded-[1.75rem] p-6 sm:p-7">
-          <p className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
-            <Timer className="h-4 w-4 text-brand-500" /> Your next session
-          </p>
-          <p className="mt-3 font-heading text-2xl font-bold text-navy">
-            One topic. Thirty minutes. Solved.
-          </p>
-          <dl className="mt-5 space-y-2 text-sm">
-            <div className="flex justify-between rounded-2xl bg-surface px-4 py-3">
-              <dt className="text-ink-muted">Subject</dt>
-              <dd className="font-medium text-navy">HSC Chemistry</dd>
-            </div>
-            <div className="flex justify-between rounded-2xl bg-surface px-4 py-3">
-              <dt className="text-ink-muted">Topic</dt>
-              <dd className="font-medium text-navy">Mole concept</dd>
-            </div>
-            <div className="flex justify-between rounded-2xl bg-surface px-4 py-3">
-              <dt className="text-ink-muted">First session</dt>
-              <dd className="font-semibold text-navy">
-                ৳87 <span className="font-normal text-ink-muted line-through">৳175</span>
+      {/* Audiences as plain columns */}
+      <section className="mx-auto max-w-6xl px-5 pt-20">
+        <div className="grid gap-8 md:grid-cols-3">
+          {AUDIENCES.map((audience) => (
+            <article key={audience.title} className="border-t border-brand-100 pt-5">
+              <h3 className="font-heading text-lg font-bold text-navy">
+                {audience.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                {audience.body}
+              </p>
+              <Link
+                href={audience.link.href}
+                className="mt-4 inline-block text-sm font-semibold text-brand-700 underline-offset-4 hover:underline"
+              >
+                {audience.link.label}
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Safety as a rule table */}
+      <section id="safety" className="mx-auto max-w-6xl scroll-mt-24 px-5 pt-20">
+        <h2 className="font-heading text-3xl font-bold tracking-tight text-navy">
+          Safety rules, and how each one is enforced
+        </h2>
+        <dl className="mt-8 divide-y divide-brand-100 border-y border-brand-100">
+          {SAFETY_RULES.map((item) => (
+            <div
+              key={item.rule}
+              className="grid gap-1 py-4 sm:grid-cols-[280px_1fr] sm:gap-8"
+            >
+              <dt className="text-sm font-semibold text-navy">{item.rule}</dt>
+              <dd className="max-w-2xl text-sm leading-relaxed text-ink-muted">
+                {item.how}
               </dd>
             </div>
-          </dl>
-          <p className="mt-5 rounded-full bg-brand-50 px-4 py-3 text-center text-sm font-semibold text-brand-700">
-            Money-back if it does not help
-          </p>
-        </div>
+          ))}
+        </dl>
       </section>
 
-      {/* Final CTA */}
-      <section className="px-3 pb-16 sm:px-5 sm:pb-20">
-        <div className="blue-panel relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-5 py-14 text-center sm:rounded-[2.5rem] sm:px-10">
-          <div aria-hidden className="blue-grid pointer-events-none absolute inset-0" />
-          <div className="relative">
-            <Eyebrow light>Start today</Eyebrow>
-            <h2 className="mx-auto mt-4 max-w-2xl font-heading text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-5xl">
-              Your next stuck topic is one tap away
-            </h2>
-            <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/85">
-              First session ৳87, full money-back guarantee, verified teacher.
-              Help in minutes, not next week.
-            </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link
-                href={ROUTES.studentHome}
-                className="rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-brand-700 shadow-lg transition hover:bg-brand-50"
-              >
-                Find a teacher
-              </Link>
-              <Link
-                href={ROUTES.tutorApply}
-                className="rounded-full bg-white/15 px-7 py-3.5 text-sm font-semibold text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-white/25"
-              >
-                Become a tutor
-              </Link>
+      {/* One closing panel, left-aligned, no duplicate split section */}
+      <section className="px-3 pb-16 pt-20 sm:px-5">
+        <div className="blue-panel mx-auto max-w-6xl rounded-3xl px-5 py-10 sm:px-10 sm:py-12">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div>
+              <h2 className="max-w-xl font-heading text-3xl font-bold leading-tight tracking-tight text-white">
+                Help tonight, not next week.
+              </h2>
+              <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/85">
+                Pick the topic, see the price, book the teacher. First
+                session ৳87 with a full money-back guarantee.
+              </p>
+              <p className="font-bangla mt-2 text-sm font-medium text-white/90" lang="bn">
+                আজ রাতেই বুঝে নাও, আগামী সপ্তাহে নয়।
+              </p>
             </div>
+            <Link
+              href={ROUTES.studentHome}
+              className="rounded-xl bg-white px-6 py-3 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+            >
+              Find a teacher
+            </Link>
           </div>
         </div>
       </section>
