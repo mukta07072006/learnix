@@ -4,17 +4,21 @@ import { AppSidebar } from "@/components/system/AppSidebar";
 import { AppStoreProvider } from "@/components/AppStore";
 
 /**
- * Signed-in student area. On a phone the top bar holds the tabs; on a wide
- * screen a sidebar holds the navigation and the content fills the rest.
+ * Student shell, redesigned from zero in the blue-glass reference system.
+ * Phone: floating pill header + bottom thumb tabs. Wide screen: glass
+ * sidebar, content centred with generous whitespace. The shell mounts once;
+ * only page content swaps.
  */
 export default function StudentLayout({ children }: { children: ReactNode }) {
   return (
     <AppStoreProvider>
-      <div className="flex min-h-dvh">
+      <div className="flex min-h-dvh bg-surface">
         <AppSidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <AppHeader />
-          <div className="flex-1">{children}</div>
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-4 sm:px-6 lg:pb-14 lg:pt-8">
+            {children}
+          </main>
         </div>
       </div>
     </AppStoreProvider>

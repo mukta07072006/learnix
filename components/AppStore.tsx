@@ -205,6 +205,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [now, setNow] = useState(0);
 
   // Read the saved state after mount, so server and client markup match.
+  // Hydration from localStorage is exactly an external-system sync.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -212,9 +214,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     } catch {
       // Corrupt or blocked storage: keep the fresh state.
     }
-    setNow(Date.now());
+    const at = Date.now();
+    setState((prev) => settleState(prev, at));
+    setNow(at);
     setReady(true);
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     if (!ready) return;
@@ -228,14 +233,13 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   // One-second clock: countdowns read it, and it expires old bookings.
   useEffect(() => {
     if (!ready) return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    const id = window.setInterval(() => {
+      const at = Date.now();
+      setState((prev) => settleState(prev, at));
+      setNow(at);
+    }, 1000);
     return () => window.clearInterval(id);
   }, [ready]);
-
-  useEffect(() => {
-    if (!ready || !now) return;
-    setState((prev) => settleState(prev, now));
-  }, [ready, now]);
 
   const recharge = useCallback((amount: number) => {
     setState((prev) => {

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#2f6feb",
+  themeColor: "#0066ff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} ${poppins.variable} ${hindSiliguri.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-surface font-sans text-navy">{children}</body>
+      <body className="flex min-h-full flex-col bg-white font-sans text-navy">{children}</body>
     </html>
   );
 }

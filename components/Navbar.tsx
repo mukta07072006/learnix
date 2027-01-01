@@ -2,83 +2,85 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { UsersRound, Menu, X } from "lucide-react";
-import { NAV_LINKS, ROUTES, SITE } from "@/lib/site";
+import { Menu, X } from "lucide-react";
+import { Logo } from "@/components/design/ui";
+import { NAV_LINKS, ROUTES } from "@/lib/site";
 
+/**
+ * Glass pill navigation (reference trait), CSS-only motion so it stays
+ * light on patchy 3G. One primary CTA: Find a tutor.
+ */
 export default function Navbar() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-6 z-50 flex justify-center px-4">
-      <motion.nav
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="pointer-events-auto relative flex w-full max-w-4xl items-center justify-between rounded-full border border-white/60 bg-white/90 px-4 py-2.5 shadow-[0_12px_32px_-8px_rgba(0,102,255,0.12)] backdrop-blur-md sm:px-6 sm:py-3"
+    <header className="pointer-events-none fixed inset-x-0 top-4 z-50 px-3 sm:top-6 sm:px-5">
+      <nav
+        aria-label="Main"
+        className="glass-card pointer-events-auto mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-full py-2 pl-4 pr-2 sm:pl-5"
       >
-        <Link
-          href={ROUTES.landing}
-          className="group flex items-center gap-2 transition-transform duration-200 hover:scale-105"
-        >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-brand-700 to-brand-500 text-white shadow-sm shadow-blue-500/30">
-            <UsersRound className="h-5 w-5 stroke-[2.2]" />
-          </span>
-          <span className="font-heading text-base font-bold text-navy">{SITE.name}</span>
+        <Link href={ROUTES.landing} aria-label="Learnix home" className="shrink-0">
+          <Logo />
         </Link>
 
-        <ul className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
+        <ul className="hidden items-center gap-7 text-sm font-medium text-ink-muted md:flex">
           {NAV_LINKS.map((item) => (
             <li key={item.label}>
-              <Link href={item.href} className="transition-colors duration-200 hover:text-brand-700">
+              <Link href={item.href} className="transition-colors hover:text-brand-700">
                 {item.label}
               </Link>
             </li>
           ))}
         </ul>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1.5">
           <Link
-            href={ROUTES.studentHome}
-            className="inline-flex items-center justify-center rounded-full bg-gradient-to-b from-[#3FA0F7] to-brand-700 px-5 py-2 text-xs font-semibold text-white shadow-[0_12px_28px_-10px_rgba(10,99,224,0.7)] sm:text-sm"
+            href={ROUTES.login}
+            className="hidden rounded-full px-4 py-2.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 sm:inline-flex"
           >
+            Log in
+          </Link>
+          <Link href={ROUTES.studentHome} className="btn-primary px-5 py-2.5 text-sm">
             Find a tutor
           </Link>
-
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-slate-600 hover:text-slate-900 focus:outline-none md:hidden"
-            aria-label="Toggle menu"
-            aria-expanded={mobileMenuOpen}
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-navy transition-colors hover:bg-brand-50 md:hidden"
           >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
-      </motion.nav>
+      </nav>
 
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="pointer-events-auto absolute inset-x-4 top-20 z-50 flex flex-col gap-4 rounded-3xl border border-slate-100 bg-white/95 p-6 text-center shadow-xl backdrop-blur-lg md:hidden"
-          >
+      {open ? (
+        <div className="glass-card pointer-events-auto mx-auto mt-2 w-full max-w-5xl rounded-[1.75rem] p-3 md:hidden">
+          <ul className="space-y-1 text-sm font-medium text-navy">
             {NAV_LINKS.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 text-base font-medium text-slate-700 transition-colors hover:text-brand-700"
-              >
-                {item.label}
-              </Link>
+              <li key={item.label}>
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="block rounded-2xl px-4 py-3 transition-colors hover:bg-brand-50"
+                >
+                  {item.label}
+                </Link>
+              </li>
             ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <li>
+              <Link
+                href={ROUTES.login}
+                onClick={() => setOpen(false)}
+                className="block rounded-2xl px-4 py-3 font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+              >
+                Log in
+              </Link>
+            </li>
+          </ul>
+        </div>
+      ) : null}
     </header>
   );
 }

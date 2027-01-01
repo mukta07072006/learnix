@@ -3,8 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, Phone } from "lucide-react";
+import { Eyebrow } from "@/components/design/ui";
 import { ROUTES } from "@/lib/site";
 
+/**
+ * Phone OTP login. Wiring preserved: POST /api/auth/otp/request, then
+ * /api/auth/otp/verify; when SMS is not configured the API returns
+ * SERVICE_NOT_CONFIGURED and we say so honestly and offer the demo flow.
+ */
 export default function LoginPage() {
   const router = useRouter();
   const [step, setStep] = useState<"phone" | "otp">("phone");
@@ -77,105 +84,124 @@ export default function LoginPage() {
 
   return (
     <>
-      <span className="eyebrow-pill">Welcome back</span>
-      <h1 className="mt-3 font-heading text-2xl font-bold tracking-tight text-navy">Log in with your phone</h1>
-      <p className="mt-2 text-sm text-ink-muted">
+      <Eyebrow>Welcome back</Eyebrow>
+      <h1 className="mt-3 font-heading text-3xl font-bold tracking-tight text-navy">
+        Log in with your <span className="text-brand-500">phone</span>
+      </h1>
+      <p className="mt-2 text-sm leading-relaxed text-ink-muted">
         {step === "phone"
           ? "One phone number, one OTP. No password to forget."
           : demoMode
-            ? "SMS login is not live yet. Enter any 6 digits to explore the demo."
+            ? "SMS login is not live yet, so no code was sent. Enter any 6 digits to explore the demo."
             : `We sent a 6-digit code to +880 ${phone}.`}
       </p>
 
       {step === "phone" ? (
-        <div className="mt-5">
-          <label htmlFor="phone" className="text-xs font-medium text-navy">
+        <form
+          className="mt-6"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!phoneOk) {
+              setError("Enter a 10-digit number after +880.");
+              return;
+            }
+            void requestOtp();
+          }}
+        >
+          <label htmlFor="phone" className="text-xs font-semibold text-navy">
             Mobile number
           </label>
-          <div className="mt-1.5 flex items-center rounded-xl border border-brand-100 bg-white focus-within:border-brand-500">
-            <span className="pl-3 text-sm text-ink-muted">+880</span>
+          <div className="field mt-1.5 flex items-center gap-2 !py-0 focus-within:border-brand-500">
+            <Phone aria-hidden className="h-4 w-4 shrink-0 text-brand-500" />
+            <span className="text-sm font-medium text-ink-muted">+880</span>
             <input
               id="phone"
               inputMode="numeric"
+              autoComplete="tel-national"
               value={phone}
               onChange={(event) => {
                 setPhone(event.target.value.replace(/\D/g, "").slice(0, 10));
                 setError(null);
               }}
               placeholder="1XXXXXXXXX"
-              className="w-full bg-transparent px-2 py-2.5 text-sm text-navy outline-none"
+              className="w-full bg-transparent py-3.5 text-sm text-navy outline-none placeholder:text-slate-400"
             />
           </div>
 
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              if (!phoneOk) {
-                setError("Enter a 10-digit number after +880.");
-                return;
-              }
-              void requestOtp();
-            }}
-            className="mt-4 w-full rounded-full bg-gradient-to-b from-brand-500 to-brand-700 px-5 py-3 text-sm font-semibold text-white"
-          >
+          {error ? (
+            <p role="alert" className="mt-3 rounded-2xl bg-danger/10 px-4 py-2.5 text-xs font-medium text-danger">
+              {error}
+            </p>
+          ) : null}
+
+          <button type="submit" disabled={busy} className="btn-primary mt-5 w-full px-5 py-3.5 text-sm">
             {busy ? "Sending…" : "Send code"}
           </button>
 
-          {error ? <p className="mt-2 text-xs text-danger">{error}</p> : null}
-
-          <p className="mt-4 text-center text-xs text-ink-muted">
+          <p className="mt-5 text-center text-sm text-ink-muted">
             New here?{" "}
-            <Link href={ROUTES.signup} className="font-medium text-brand-700">
+            <Link href={ROUTES.signup} className="font-semibold text-brand-700 hover:underline">
               Create an account
             </Link>
           </p>
-        </div>
+        </form>
       ) : (
-        <div className="mt-5">
-          <label htmlFor="otp" className="text-xs font-medium text-navy">
+        <form
+          className="mt-6"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!otpOk) {
+              setError("Enter the 6-digit code.");
+              return;
+            }
+            void verifyOtp();
+          }}
+        >
+          {demoMode ? (
+            <p className="mb-4 rounded-2xl bg-warning/10 px-4 py-3 text-xs leading-relaxed text-navy">
+              Demo mode: SMS login is not connected yet. Any 6 digits will take
+              you into the demo — no real account is created.
+            </p>
+          ) : null}
+
+          <label htmlFor="otp" className="text-xs font-semibold text-navy">
             6-digit code
           </label>
           <input
             id="otp"
             inputMode="numeric"
+            autoComplete="one-time-code"
             value={otp}
             onChange={(event) => {
               setOtp(event.target.value.replace(/\D/g, "").slice(0, 6));
               setError(null);
             }}
             placeholder="••••••"
-            className="mt-1.5 w-full rounded-xl border border-brand-100 bg-white px-3 py-2.5 text-center text-lg tracking-[0.4em] text-navy outline-none focus:border-brand-500"
+            className="field mt-1.5 text-center font-heading text-xl font-bold tracking-[0.45em]"
           />
 
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              if (!otpOk) {
-                setError("Enter the 6-digit code.");
-                return;
-              }
-              void verifyOtp();
-            }}
-            className="mt-4 w-full rounded-full bg-gradient-to-b from-brand-500 to-brand-700 px-5 py-3 text-sm font-semibold text-white"
-          >
+          {error ? (
+            <p role="alert" className="mt-3 rounded-2xl bg-danger/10 px-4 py-2.5 text-xs font-medium text-danger">
+              {error}
+            </p>
+          ) : null}
+
+          <button type="submit" disabled={busy} className="btn-primary mt-5 w-full px-5 py-3.5 text-sm">
             {busy ? "Checking…" : demoMode ? "Continue to demo" : "Log in"}
           </button>
-
-          {error ? <p className="mt-2 text-xs text-danger">{error}</p> : null}
 
           <button
             type="button"
             onClick={() => {
               setStep("phone");
               setOtp("");
+              setError(null);
             }}
-            className="mt-3 w-full text-center text-xs text-ink-muted"
+            className="mt-4 inline-flex w-full items-center justify-center gap-1.5 text-center text-sm font-medium text-ink-muted transition-colors hover:text-brand-700"
           >
-            Change number
+            <ArrowLeft className="h-4 w-4" /> Change number
           </button>
-        </div>
+        </form>
       )}
     </>
   );
